@@ -50,7 +50,7 @@ gir.onclick=()=>{
   const simpan=()=>{vol();try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
   l.querySelectorAll('[data-on]').forEach(b=>{const k=b.dataset.on,tulis=()=>b.textContent=s[k]?'🔊 Nyala':'🔇 Mati';tulis();b.onclick=()=>{s[k]=!s[k];tulis();simpan()}});
   l.querySelectorAll('input').forEach(i=>{i.oninput=()=>{s[i.dataset.k]=+i.value;simpan()};i.onchange=klik});
-  l.querySelector('.primary').onclick=()=>l.remove();
+  l.querySelector('.primary').onclick=()=>{l.classList.add('pergi');setTimeout(()=>l.remove(),200)};
   document.body.append(l);
 };
 document.body.append(gir);

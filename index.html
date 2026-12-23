@@ -7,9 +7,12 @@
 <style>
 :root{--bg:#eaf4ff;--card:#fff;--ink:#102a4c;--mute:#546b8f;--acc:#1d6fd8;--soft:#dcebfd;--ok:#0e8f86;--warm:#e8784e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0,#b4d8ff,transparent 45%),radial-gradient(circle at 100% 100%,#bdeefa,transparent 45%),var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center}
-main{max-width:460px;margin:auto;padding:28px 18px 80px;animation:in .35s ease}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
+body{margin:0;overflow-x:hidden;min-height:100vh;background:radial-gradient(circle at 10% 0,#b4d8ff,transparent 45%),radial-gradient(circle at 100% 100%,#bdeefa,transparent 45%),var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center}
+main{max-width:460px;margin:auto;padding:28px 18px 80px}
+#app.maju{animation:maju .3s ease-out}#app.mundur{animation:mundur .3s ease-out}
+@keyframes maju{from{opacity:0;transform:translateX(32px)}}@keyframes mundur{from{opacity:0;transform:translateX(-32px)}}
+.tutup{animation:pudar .2s}.tutup.pergi{opacity:0;pointer-events:none;transition:opacity .2s}@keyframes pudar{from{opacity:0}}
+.kuis,.tipbox{animation:timbul .25s ease-out}@keyframes timbul{from{opacity:0;transform:translateY(14px) scale(.92)}}
 .logo{position:relative;width:130px;margin:0 auto;animation:ayun 3s ease-in-out infinite}
 .logo .mas{animation:none}.logo em{position:absolute;right:-8px;top:0;width:48px;height:48px;border-radius:50% 50% 50% 8px;background:var(--acc);color:#fff;font:700 30px/48px Fredoka,system-ui,sans-serif;font-style:normal;rotate:12deg}
 @keyframes ayun{50%{transform:translateY(-8px) rotate(-3deg)}}
@@ -105,7 +108,10 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))prog=s}cat
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}window.simpanAwan?.()};
 const open_=b=>b===0||prog[b-1]>=50;
 const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
-let timer;
+let timer,lapis=-1;
+// geser layar: maju dari kanan, kembali dari kiri; beranda yang cuma disegarkan tidak digeser
+function geser(n){if(!n&&!lapis)return;app.classList.remove('maju','mundur');void app.offsetWidth;app.classList.add(n<lapis?'mundur':'maju');lapis=n}
+function buang(el){el.classList.add('pergi');setTimeout(()=>el.remove(),200)}
 const CHEER={15:'Pelan tapi pasti, lu bisa! 💪',25:'Setengah jalan nih, gas terus! 🔥',35:'Makin jago aja lu, fokus ya! ✨',50:'Ini bos terakhir! Tarik napas, lu udah sejauh ini, pasti bisa! 🏆'};
 let extra={lives:[3,3,3,3,3],ganti:{},used:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY+'-nyawa'));if(s&&s.lives)extra=s}catch(e){}
@@ -129,7 +135,7 @@ function salah(b,i){
   const turun=Math.max(0,i-10);
   acak(b,turun,i);prog[b]=turun;extra.lives[b]=3;save();saveExtra();return true;
 }
-function gameOver(b){
+function gameOver(b){geser(2);
   app.classList.remove('soal');
   efek('salah');
   clearInterval(timer);
@@ -170,7 +176,7 @@ const saveToken=()=>{try{localStorage.setItem(KEY+'-tips',JSON.stringify(token))
 const acakAngka=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function kuis(selesai){
   const layar=document.createElement('div');layar.className='tutup';document.body.append(layar);
-  const tutup=()=>{layar.remove();selesai()};
+  const tutup=()=>{buang(layar);selesai()};
   let benar=0;
   const soalBaru=info=>{
     const a=acakAngka(5,50),c=acakAngka(5,50),pil=new Set([a+c]);
@@ -198,7 +204,7 @@ function bukaHadiah(){
   const gambar=()=>{
     const s=harian();
     layar.innerHTML=`<div class="kuis"><h2>🎁 Hadiah Harian</h2><h3>Reset tiap hari Senin</h3><div class="hari">${HADIAH.map((n,i)=>`<div class="${i<s.klaim?'sudah':i===s.klaim&&s.bisa?'bisa':''}">Hari ${i+1}<b>${i<s.klaim?'✓':'💡'}</b>+${n} token</div>`).join('')}</div><p>Token lu sekarang: ${token}</p><button type="button" class="primary" id="klaim" ${s.bisa?'':'disabled'}>${s.bisa?'Klaim hadiah':'Balik lagi besok ya 👋'}</button><div class="row"><button type="button" id="batal">Tutup</button></div></div>`;
-    layar.querySelector('#batal').onclick=()=>{layar.remove();home()};
+    layar.querySelector('#batal').onclick=()=>{buang(layar);home()};
     layar.querySelector('#klaim').onclick=()=>{
       const k=harian();if(!k.bisa)return;
       token+=HADIAH[k.klaim];extra.harian={minggu:k.minggu,klaim:k.klaim+1,terakhir:k.hari};
@@ -207,7 +213,7 @@ function bukaHadiah(){
   };
   gambar();
 }
-function home(){
+function home(){geser(0);
   app.classList.remove('soal');
   clearTimeout(nextT);
   clearInterval(timer);
@@ -216,7 +222,7 @@ function home(){
   window.gambarAkun?.();
   const h=document.createElement('button');h.type='button';h.className='hadiah';h.innerHTML='🎁 Hadiah'+(harian().bisa?'<i class="titik"></i>':'');h.onclick=bukaHadiah;app.append(h);
 }
-function levels(b){
+function levels(b){geser(1);
   app.classList.remove('soal');
   clearTimeout(nextT);
   clearInterval(timer);
@@ -230,7 +236,7 @@ function tok(t){
   const label=t.op==='-depan'?`depan <s>${x}</s>`:t.op==='-belakang'?`belakang <s>${x}</s>`:t.op==='ganti'?`<s>${x}</s>=${t.y.toUpperCase()}`:'';
   return `<div class="tok">${label?`<small>${label}</small>`:''}<b>${t.e}</b></div>`;
 }
-function play(b,i){
+function play(b,i){geser(2);
   app.classList.add('soal');
   clearTimeout(nextT);
   clearInterval(timer);
