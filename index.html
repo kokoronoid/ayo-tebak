@@ -90,8 +90,10 @@ main{position:relative}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .gir{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1;width:46px;height:46px;padding:0;border-radius:50%;font-size:20px}
 .setel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin-bottom:18px;text-align:left;font-weight:700}.setel button{padding:8px 12px;font-size:13px}.setel input{grid-column:span 2;padding:0;margin:0;box-shadow:none;background:none;accent-color:var(--acc)}
+body::after{content:'Dibuat oleh Adul';position:fixed;left:14px;bottom:14px;font-size:12px;font-weight:800;color:var(--mute);opacity:.75;pointer-events:none}
+#loading small{position:absolute;bottom:28px;font-size:14px;font-weight:800;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="loading" role="status"><svg class="mas benar" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M60 14C96 12 112 40 108 72s-24 40-50 40S10 104 11 70 26 16 60 14z" fill="#6cc4ff"/><path d="M60 15q-4-14 12-12-1 12-12 12z" fill="#1d6fd8"/><circle cx="28" cy="70" r="8" fill="#fff" opacity=".45"/><circle cx="92" cy="70" r="8" fill="#fff" opacity=".45"/><path d="M34 54q8-11 16 0M70 54q8-11 16 0" fill="none" stroke="#22252f" stroke-width="5" stroke-linecap="round"/><path d="M42 70q18 26 36 0z" fill="#22252f"/></svg><div class="bayang"></div><p>Tunggu sebentar yaa...</p></div>
+</style></head><body><div id="loading" role="status"><svg class="mas benar" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M60 14C96 12 112 40 108 72s-24 40-50 40S10 104 11 70 26 16 60 14z" fill="#6cc4ff"/><path d="M60 15q-4-14 12-12-1 12-12 12z" fill="#1d6fd8"/><circle cx="28" cy="70" r="8" fill="#fff" opacity=".45"/><circle cx="92" cy="70" r="8" fill="#fff" opacity=".45"/><path d="M34 54q8-11 16 0M70 54q8-11 16 0" fill="none" stroke="#22252f" stroke-width="5" stroke-linecap="round"/><path d="M42 70q18 26 36 0z" fill="#22252f"/></svg><div class="bayang"></div><p>Tunggu sebentar yaa...</p><small>Dibuat oleh Adul</small></div>
 <main id="app"></main>
 <script>
 (()=>{const mulai=Date.now(),el=document.getElementById('loading');
