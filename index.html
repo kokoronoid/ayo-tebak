@@ -32,8 +32,8 @@ button:disabled{opacity:.45;cursor:default;box-shadow:none}
 .card{background:var(--card);border-radius:28px;padding:22px 10px;margin:16px 0;box-shadow:0 14px 40px #0b3a7a17}
 .word{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--soft)}.word:last-child{border:0}
 .tok{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:56px}
-.tok b{font-size:44px;line-height:1.2;font-weight:800}.tok small{background:var(--soft);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
-s{color:var(--warm)}
+.tok b{font-size:44px;line-height:1.2;font-weight:800}.tok small{background:var(--soft);border-radius:99px;padding:3px 14px;font-size:19px;font-weight:800}
+s{color:#e11d2e;text-decoration-thickness:2px}
 input{width:100%;font:inherit;font-weight:700;font-size:18px;text-align:center;padding:16px;border-radius:18px;border:2px solid transparent;background:var(--card);box-shadow:0 4px 14px #0b3a7a14;margin-bottom:10px;text-transform:uppercase;outline:0}
 input:focus{border-color:var(--acc)}
 .row{display:flex;gap:10px;margin-top:10px}.row button{flex:1}
@@ -83,7 +83,7 @@ main{position:relative}
 .soal #msg{margin:16px 0 0}
 .card.padat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 10px}
 .padat .word{border:0;background:var(--bg);border-radius:16px;padding:6px 8px;gap:4px}
-.padat .tok{min-width:30px;gap:2px}.padat .tok b{font-size:30px}.padat .tok small{font-size:11px;padding:1px 6px;min-height:0}
+.padat .tok{min-width:30px;gap:2px}.padat .tok b{font-size:30px}.padat .tok small{font-size:15px;padding:1px 9px;min-height:0}
 @media(max-height:560px){.info h3{font-size:18px}#nyawa{font-size:18px}.soal #time{font-size:16px}}
 @media(max-width:374px){.info h3{font-size:20px}#nyawa{font-size:20px;letter-spacing:0}.info small{font-size:10px}.kepala button{padding:8px 8px;font-size:12px}}
 #msg{min-height:24px;font-weight:700;color:var(--ink)}
@@ -217,7 +217,7 @@ function home(){geser(0);
   app.classList.remove('soal');
   clearTimeout(nextT);
   clearInterval(timer);
-  app.innerHTML='<div class="akun" id="akun"></div><div class="logo">'+maskot('benar')+'<em>?</em></div><h1><span>Ayo</span><span>Tebak!</span></h1><p>Tebak kata dari gambar!</p><div class="list"></div><a class="jajan" href="https://trakteer.id/Adoels/gift" target="_blank" rel="noopener">☕ Jajanin buat Developer</a><p class="catatan">🚧 Game ini masih dalam tahap pengembangan.<br>Kalau nemu soal aneh atau error, mohon maklum ya 🙏</p>';
+  app.innerHTML='<div class="akun" id="akun"></div><div class="logo">'+maskot('benar')+'<em>?</em></div><h1><span>Ayo</span><span>Tebak!</span></h1><p>Tebak kata dari gambar!</p><div class="list"></div><p class="catatan">🚧 Game ini masih dalam tahap pengembangan.<br>Kalau nemu soal aneh atau error, mohon maklum ya 🙏</p>';
   BAB.forEach((b,i)=>{const e=document.createElement('button');e.innerHTML=`${open_(i)?'':'🔒 '}Bab ${i+1} · ${b.nama}<span>${prog[i]}/50</span><em class="bar"><i style="width:${prog[i]*2}%"></i></em>`;e.disabled=!open_(i);e.onclick=()=>levels(i);app.querySelector('.list').append(e)});
   window.gambarAkun?.();
   const h=document.createElement('button');h.type='button';h.className='hadiah';h.innerHTML='🎁 Hadiah'+(harian().bisa?'<i class="titik"></i>':'');h.onclick=bukaHadiah;app.append(h);
@@ -233,7 +233,7 @@ function levels(b){geser(1);
 function tok(t){
   if(t.t)return `<div class="tok"><b>${t.t.toUpperCase()}</b></div>`;
   const x=(t.x||'').toUpperCase();
-  const label=t.op==='-depan'?`depan <s>${x}</s>`:t.op==='-belakang'?`belakang <s>${x}</s>`:t.op==='ganti'?`<s>${x}</s>=${t.y.toUpperCase()}`:'';
+  const label=t.op==='-depan'||t.op==='-belakang'?`<s>${x}</s>`:t.op==='ganti'?`<s>${x}</s>=${t.y.toUpperCase()}`:'';
   return `<div class="tok">${label?`<small>${label}</small>`:''}<b>${t.e}</b></div>`;
 }
 function play(b,i){geser(2);
