@@ -71,6 +71,7 @@ if(cfg)(async()=>{
   });
 })().catch(()=>{pesan='Login belum siap, cek internet lalu muat ulang';gambarAkun()});
 
+window.idAkun=()=>user?.uid;
 window.tukarKode=k=>tukar?tukar(k):Promise.reject('masuk');
 window.simpanAwan=()=>{catat(KEY+'-waktu',Date.now());tulis&&tulis()};
 gambarAkun();
