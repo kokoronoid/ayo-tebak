@@ -1,7 +1,7 @@
 (()=>{
 const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
 const cfg=window.FIREBASE_CONFIG;
-let kunci=null,sampai=0,sembunyi,user=null,masuk=null,keluar=null,tulis=null,tunda,pesan='';
+let kunci=null,sampai=0,sembunyi,user=null,masuk=null,keluar=null,tulis=null,tunda,pesan='',tukar=null;
 
 window.gambarAkun=()=>{
   const box=document.getElementById('akun');if(!box)return;
@@ -46,6 +46,17 @@ if(cfg)(async()=>{
     .then(()=>{pesan='';gambarAkun()})
     .catch(()=>{pesan='Belum tersimpan online, cek internet';gambarAkun()});
   tulis=()=>{if(user&&siap){clearTimeout(tunda);tunda=setTimeout(kirim,500)}};
+  // kode donasi: dibuat developer di koleksi "kode", sekali pakai
+  tukar=kode=>{
+    if(!user||!siap)return Promise.reject('masuk');
+    const ref=F.doc(db,'kode',kode);
+    return F.runTransaction(db,async tx=>{
+      const k=await tx.get(ref),n=k.exists()&&!k.data().dipakai?Number(k.data().token):0;
+      if(!(n>0))throw 'salah';
+      tx.update(ref,{dipakai:user.uid});
+      return n;
+    });
+  };
   U.onAuthStateChanged(auth,async u=>{
     user=u;siap=false;pesan='';clearTimeout(tunda);gambarAkun();
     if(!u)return;
@@ -60,6 +71,7 @@ if(cfg)(async()=>{
   });
 })().catch(()=>{pesan='Login belum siap, cek internet lalu muat ulang';gambarAkun()});
 
+window.tukarKode=k=>tukar?tukar(k):Promise.reject('masuk');
 window.simpanAwan=()=>{catat(KEY+'-waktu',Date.now());tulis&&tulis()};
 gambarAkun();
 })();

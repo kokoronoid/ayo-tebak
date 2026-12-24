@@ -92,6 +92,7 @@ main{position:relative}
 .setel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;margin-bottom:18px;text-align:left;font-weight:700}.setel button{padding:8px 12px;font-size:13px}.setel input{grid-column:span 2;padding:0;margin:0;box-shadow:none;background:none;accent-color:var(--acc)}
 body::after{content:'Dibuat oleh Adul';position:fixed;left:14px;bottom:14px;font-size:12px;font-weight:800;color:var(--mute);opacity:.75;pointer-events:none}
 #loading small{position:absolute;bottom:28px;font-size:14px;font-weight:800;color:var(--mute)}
+.tutup{overflow:auto}.kuis{margin:auto}.kuis>.primary{margin-bottom:10px}.kuis .jajan{margin:0 0 14px}button.jajan{width:100%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="loading" role="status"><svg class="mas benar" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><path d="M60 14C96 12 112 40 108 72s-24 40-50 40S10 104 11 70 26 16 60 14z" fill="#6cc4ff"/><path d="M60 15q-4-14 12-12-1 12-12 12z" fill="#1d6fd8"/><circle cx="28" cy="70" r="8" fill="#fff" opacity=".45"/><circle cx="92" cy="70" r="8" fill="#fff" opacity=".45"/><path d="M34 54q8-11 16 0M70 54q8-11 16 0" fill="none" stroke="#22252f" stroke-width="5" stroke-linecap="round"/><path d="M42 70q18 26 36 0z" fill="#22252f"/></svg><div class="bayang"></div><p>Tunggu sebentar yaa...</p><small>Dibuat oleh Adul</small></div>
 <main id="app"></main>
@@ -194,6 +195,28 @@ function kuis(selesai){
   };
   soalBaru('Jawab 3 soal buat dapet 1 token');
 }
+function lapisan(html){const l=document.createElement('div');l.className='tutup';l.innerHTML=`<div class="kuis">${html}</div>`;document.body.append(l);return l}
+function isiToken(selesai){
+  const l=lapisan(`<h2>💡 Isi token tips</h2><p>Pilih salah satu:</p><button type="button" class="primary" id="soalnya">✏️ Kerjain 3 soal = 1 token</button><button type="button" class="primary" id="donasinya">💝 Donasi Rp5.000 = 2 token</button><button type="button" id="batal">Nanti aja</button>`);
+  l.querySelector('#soalnya').onclick=()=>{buang(l);kuis(selesai)};
+  l.querySelector('#donasinya').onclick=()=>{buang(l);donasi(selesai)};
+  l.querySelector('#batal').onclick=()=>{buang(l);selesai()};
+}
+function donasi(selesai){
+  const l=lapisan(`<h2>💝 Donasi</h2><h3>Tiap Rp5.000 = 2 token tips</h3><p>1. Donasi lewat Trakteer, tulis email kamu di pesannya.<br>2. Tunggu kode dikirim ke email itu.<br>3. Masukkan kodenya di sini.</p><a class="jajan" href="https://trakteer.id/Adoels/gift" target="_blank" rel="noopener">Buka Trakteer</a><form><input placeholder="kode donasi" autocomplete="off"><button class="primary">Tukar kode</button></form><p id="pesan" aria-live="polite"></p><button type="button" id="batal">Tutup</button>`);
+  const pesan=l.querySelector('#pesan'),inp=l.querySelector('input'),tombol=l.querySelector('form button');
+  l.querySelector('#batal').onclick=()=>{buang(l);selesai()};
+  l.querySelector('form').onsubmit=async e=>{e.preventDefault();
+    const kode=inp.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');
+    if(!kode||tombol.disabled)return;
+    tombol.disabled=true;pesan.textContent='Mengecek kode...';
+    try{
+      const n=await window.tukarKode(kode);
+      token+=n;saveToken();efek('benar');inp.value='';pesan.textContent=`Makasih! +${n} token. Token lu sekarang: ${token}`;
+    }catch(x){pesan.textContent=x==='masuk'?'Masuk dulu lewat tombol 🔐 di beranda, baru tukar kode.':x==='salah'?'Kode tidak ada atau sudah dipakai.':'Gagal tukar kode, cek internet lalu coba lagi.'}
+    tombol.disabled=false;
+  };
+}
 const HADIAH=[1,1,2,1,2,2,3];
 const tgl=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 function harian(){
@@ -219,9 +242,10 @@ function home(){geser(0);
   app.classList.remove('soal');
   clearTimeout(nextT);
   clearInterval(timer);
-  app.innerHTML='<div class="akun" id="akun"></div><div class="logo">'+maskot('benar')+'<em>?</em></div><h1><span>Ayo</span><span>Tebak!</span></h1><p>Tebak kata dari gambar!</p><div class="list"></div><p class="catatan">🚧 Game ini masih dalam tahap pengembangan.<br>Kalau nemu soal aneh atau error, mohon maklum ya 🙏</p>';
+  app.innerHTML='<div class="akun" id="akun"></div><div class="logo">'+maskot('benar')+'<em>?</em></div><h1><span>Ayo</span><span>Tebak!</span></h1><p>Tebak kata dari gambar!</p><div class="list"></div><button type="button" class="jajan">💝 Donasi · Rp5.000 = 2 token</button><p class="catatan">🚧 Game ini masih dalam tahap pengembangan.<br>Kalau nemu soal aneh atau error, mohon maklum ya 🙏</p>';
   BAB.forEach((b,i)=>{const e=document.createElement('button');e.innerHTML=`${open_(i)?'':'🔒 '}Bab ${i+1} · ${b.nama}<span>${prog[i]}/50</span><em class="bar"><i style="width:${prog[i]*2}%"></i></em>`;e.disabled=!open_(i);e.onclick=()=>levels(i);app.querySelector('.list').append(e)});
   window.gambarAkun?.();
+  app.querySelector('.jajan').onclick=()=>donasi(()=>{});
   const h=document.createElement('button');h.type='button';h.className='hadiah';h.innerHTML='🎁 Hadiah'+(harian().bisa?'<i class="titik"></i>':'');h.onclick=bukaHadiah;app.append(h);
 }
 function levels(b){geser(1);
@@ -255,7 +279,7 @@ function play(b,i){geser(2);
   const tips=[...words,awal];
   const label=()=>{hintBtn.textContent=h<tips.length?(token?`💡 Tips (${token})`:'➕ Isi token'):'Tips habis';hintBtn.disabled=h>=tips.length};
   hintBtn.onclick=()=>{
-    if(!token){jeda=true;const mulai=Date.now();return kuis(()=>{end+=Date.now()-mulai;jeda=false;label();fokus()})}
+    if(!token){jeda=true;const mulai=Date.now();return isiToken(()=>{end+=Date.now()-mulai;jeda=false;label();fokus()})}
     token--;saveToken();
     const e=document.createElement('div');e.className='tipbox';e.textContent=tips[h++];kotak.append(e);label();fokus();e.scrollIntoView({block:'nearest'});
   };
